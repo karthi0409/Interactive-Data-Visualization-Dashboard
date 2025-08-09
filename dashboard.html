@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Visualization Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #6B73FF 0%, #000DFF 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        select, button {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        select:hover, button:hover {
+            border-color: #6B73FF;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(107, 115, 255, 0.2);
+        }
+
+        button {
+            background: linear-gradient(135deg, #6B73FF, #000DFF);
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #6B73FF, #000DFF);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: scale(1.05);
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .chart-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .chart-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .chart-area {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Bar Chart Styles */
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 100%;
+            padding: 10px;
+        }
+
+        .bar {
+            width: 40px;
+            background: linear-gradient(180deg, #6B73FF, #000DFF);
+            border-radius: 5px 5px 0 0;
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .bar:hover {
+            transform: scaleY(1.1);
+            opacity: 0.8;
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: #666;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Line Chart Styles */
+        .line-chart {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .line-chart svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .line-path {
+            fill: none;
+            stroke: #6B73FF;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .line-point {
+            fill: #6B73FF;
+            stroke: white;
+            stroke-width: 2;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .line-point:hover {
+            r: 8;
+            fill: #000DFF;
+        }
+
+        /* Pie Chart Styles */
+        .pie-chart {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pie-chart svg {
+            width: 250px;
+            height: 250px;
+        }
+
+        .pie-slice {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pie-slice:hover {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+
+        /* Heatmap Styles */
+        .heatmap {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            height: 100%;
+            padding: 10px;
+        }
+
+        .heat-cell {
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .heat-cell:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Word Cloud Styles */
+        .word-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            padding: 20px;
+            min-height: 250px;
+        }
+
+        .word {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #6B73FF, #000DFF);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .word:hover {
+            transform: scale(1.2) rotate(5deg);
+            box-shadow: 0 5px 15px rgba(107, 115, 255, 0.4);
+        }
+
+        /* Scatter Plot Styles */
+        .scatter-plot {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-left: 2px solid #ddd;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .scatter-point {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #6B73FF;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .scatter-point:hover {
+            transform: scale(2);
+            background: #000DFF;
+            z-index: 10;
+        }
+
+        .axis-label {
+            position: absolute;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .x-axis-label {
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .y-axis-label {
+            left: -40px;
+            top: 50%;
+            transform: translateY(-50%) rotate(-90deg);
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 12px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+
+        .tooltip.show {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Interactive Data Visualization Dashboard</h1>
+        <p class="subtitle">Pure JavaScript & CSS Visualization Techniques</p>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label for="datasetSelect">Dataset:</label>
+                <select id="datasetSelect" onchange="updateVisualizations()">
+                    <option value="sales">Sales Performance</option>
+                    <option value="marketing">Marketing Analytics</option>
+                    <option value="operations">Operations Metrics</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="periodSelect">Period:</label>
+                <select id="periodSelect" onchange="updateVisualizations()">
+                    <option value="month">This Month</option>
+                    <option value="quarter">This Quarter</option>
+                    <option value="year">This Year</option>
+                </select>
+            </div>
+            <button onclick="refreshData()">Refresh Data</button>
+            <button onclick="exportData()">Export JSON</button>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <!-- Stats will be populated here -->
+        </div>
+
+        <div class="dashboard">
+            <div class="chart-container">
+                <div class="chart-title">📊 Bar Chart - Monthly Performance</div>
+                <div class="chart-area">
+                    <div class="bar-chart" id="barChart"></div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-title">📈 Line Chart - Trend Analysis</div>
+                <div class="chart-area">
+                    <div class="line-chart" id="lineChart"></div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-title">🥧 Pie Chart - Distribution</div>
+                <div class="chart-area">
+                    <div class="pie-chart" id="pieChart"></div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-title">🔥 Heatmap - Activity Matrix</div>
+                <div class="chart-area">
+                    <div class="heatmap" id="heatmap"></div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-title">☁️ Word Cloud - Keywords Analysis</div>
+                <div class="chart-area">
+                    <div class="word-cloud" id="wordCloud"></div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-title">⚡ Scatter Plot - Correlation</div>
+                <div class="chart-area">
+                    <div class="scatter-plot" id="scatterPlot">
+                        <span class="axis-label x-axis-label">Performance</span>
+                        <span class="axis-label y-axis-label">Efficiency</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tooltip" id="tooltip"></div>
+
+    <script>
+        // Data management
+        const datasets = {
+            sales: {
+                stats: [
+                    { label: 'Total Revenue', value: '$125,450' },
+                    { label: 'Growth Rate', value: '+23.5%' },
+                    { label: 'Customers', value: '8,542' },
+                    { label: 'Avg. Order', value: '$85.30' }
+                ],
+                barData: [
+                    { label: 'Jan', value: 65 },
+                    { label: 'Feb', value: 75 },
+                    { label: 'Mar', value: 80 },
+                    { label: 'Apr', value: 70 },
+                    { label: 'May', value: 85 },
+                    { label: 'Jun', value: 90 }
+                ],
+                lineData: [30, 45, 60, 70, 65, 80, 75, 90, 85, 95],
+                pieData: [
+                    { label: 'Product A', value: 35, color: '#FF6B6B' },
+                    { label: 'Product B', value: 25, color: '#4ECDC4' },
+                    { label: 'Product C', value: 20, color: '#45B7D1' },
+                    { label: 'Product D', value: 20, color: '#96CEB4' }
+                ],
+                words: ['revenue', 'growth', 'customer', 'profit', 'sales', 'target', 'conversion', 'retention']
+            },
+            marketing: {
+                stats: [
+                    { label: 'Campaigns', value: '42' },
+                    { label: 'Reach', value: '2.5M' },
+                    { label: 'Engagement', value: '18.7%' },
+                    { label: 'ROI', value: '3.2x' }
+                ],
+                barData: [
+                    { label: 'Social', value: 85 },
+                    { label: 'Email', value: 70 },
+                    { label: 'SEO', value: 75 },
+                    { label: 'PPC', value: 60 },
+                    { label: 'Content', value: 80 },
+                    { label: 'Video', value: 65 }
+                ],
+                lineData: [40, 42, 48, 52, 58, 62, 68, 72, 78, 82],
+                pieData: [
+                    { label: 'Facebook', value: 30, color: '#3B5998' },
+                    { label: 'Instagram', value: 25, color: '#E1306C' },
+                    { label: 'Twitter', value: 20, color: '#1DA1F2' },
+                    { label: 'LinkedIn', value: 25, color: '#0077B5' }
+                ],
+                words: ['engagement', 'reach', 'impressions', 'clicks', 'conversion', 'audience', 'campaign', 'viral']
+            },
+            operations: {
+                stats: [
+                    { label: 'Efficiency', value: '94.2%' },
+                    { label: 'Uptime', value: '99.9%' },
+                    { label: 'Tickets', value: '156' },
+                    { label: 'SLA Met', value: '98.5%' }
+                ],
+                barData: [
+                    { label: 'Mon', value: 92 },
+                    { label: 'Tue', value: 88 },
+                    { label: 'Wed', value: 95 },
+                    { label: 'Thu', value: 90 },
+                    { label: 'Fri', value: 85 },
+                    { label: 'Sat', value: 78 }
+                ],
+                lineData: [85, 87, 88, 90, 89, 91, 93, 92, 94, 95],
+                pieData: [
+                    { label: 'Resolved', value: 45, color: '#2ECC71' },
+                    { label: 'Pending', value: 25, color: '#F39C12' },
+                    { label: 'In Progress', value: 20, color: '#3498DB' },
+                    { label: 'Escalated', value: 10, color: '#E74C3C' }
+                ],
+                words: ['efficiency', 'automation', 'workflow', 'process', 'optimization', 'performance', 'quality', 'delivery']
+            }
+        };
+
+        let currentDataset = 'sales';
+
+        // Initialize dashboard
+        function initDashboard() {
+            updateStats();
+            createBarChart();
+            createLineChart();
+            createPieChart();
+            createHeatmap();
+            createWordCloud();
+            createScatterPlot();
+        }
+
+        // Update statistics cards
+        function updateStats() {
+            const statsGrid = document.getElementById('statsGrid');
+            const stats = datasets[currentDataset].stats;
+            
+            statsGrid.innerHTML = stats.map(stat => `
+                <div class="stat-card">
+                    <div class="stat-value">${stat.value}</div>
+                    <div class="stat-label">${stat.label}</div>
+                </div>
+            `).join('');
+        }
+
+        // Create bar chart
+        function createBarChart() {
+            const container = document.getElementById('barChart');
+            const data = datasets[currentDataset].barData;
+            const maxValue = Math.max(...data.map(d => d.value));
+            
+            container.innerHTML = data.map(item => `
+                <div class="bar" style="height: ${(item.value / maxValue) * 100}%">
+                    <span class="bar-value">${item.value}</span>
+                    <span class="bar-label">${item.label}</span>
+                </div>
+            `).join('');
+        }
+
+        // Create line chart
+        function createLineChart() {
+            const container = document.getElementById('lineChart');
+            const data = datasets[currentDataset].lineData;
+            const width = 400;
+            const height = 250;
+            const padding = 20;
+            
+            const maxValue = Math.max(...data);
+            const xStep = (width - 2 * padding) / (data.length - 1);
+            
+            const points = data.map((value, index) => {
+                const x = padding + index * xStep;
+                const y = height - (value / maxValue) * (height - 2 * padding) - padding;
+                return { x, y, value };
+            });
+            
+            const pathData = points.map((point, index) => 
+                `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`
+            ).join(' ');
+            
+            container.innerHTML = `
+                <svg viewBox="0 0 ${width} ${height}">
+                    <path class="line-path" d="${pathData}" />
+                    ${points.map(point => `
+                        <circle class="line-point" cx="${point.x}" cy="${point.y}" r="5"
+                                onmouseover="showTooltip(event, 'Value: ${point.value}')"
+                                onmouseout="hideTooltip()" />
+                    `).join('')}
+                </svg>
+            `;
+        }
+
+        // Create pie chart
+        function createPieChart() {
+            const container = document.getElementById('pieChart');
+            const data = datasets[currentDataset].pieData;
+            const total = data.reduce((sum, item) => sum + item.value, 0);
+            
+            let currentAngle = -90;
+            const cx = 125, cy = 125, r = 100;
+            
+            const slices = data.map(item => {
+                const percentage = item.value / total;
+                const angle = percentage * 360;
+                const startAngle = currentAngle;
+                const endAngle = currentAngle + angle;
+                currentAngle = endAngle;
+                
+                const startRad = (startAngle * Math.PI) / 180;
+                const endRad = (endAngle * Math.PI) / 180;
+                
+                const x1 = cx + r * Math.cos(startRad);
+                const y1 = cy + r * Math.sin(startRad);
+                const x2 = cx + r * Math.cos(endRad);
+                const y2 = cy + r * Math.sin(endRad);
+                
+                const largeArc = angle > 180 ? 1 : 0;
+                
+                return `
+                    <path class="pie-slice" 
+                          d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z"
+                          fill="${item.color}"
+                          onmouseover="showTooltip(event, '${item.label}: ${item.value}%')"
+                          onmouseout="hideTooltip()" />
+                `;
+            }).join('');
+            
+            container.innerHTML = `<svg viewBox="0 0 250 250">${slices}</svg>`;
+        }
+
+        // Create heatmap
+        function createHeatmap() {
+            const container = document.getElementById('heatmap');
+            const days = 35;
+            const cells = [];
+            
+            for (let i = 0; i < days; i++) {
+                const intensity = Math.random();
+                const color = `rgba(107, 115, 255, ${intensity})`;
+                const value = Math.floor(intensity * 100);
+                
+                cells.push(`
+                    <div class="heat-cell" 
+                         style="background: ${color}"
+                         onmouseover="showTooltip(event, 'Activity: ${value}%')"
+                         onmouseout="hideTooltip()">
+                    </div>
+                `);
+            }
+            
+            container.innerHTML = cells.join('');
+        }
+
+        // Create word cloud
+        function createWordCloud() {
+            const container = document.getElementById('wordCloud');
+            const words = datasets[currentDataset].words;
+            
+            container.innerHTML = words.map(word => {
+                const size = 0.8 + Math.random() * 0.6;
+                return `
+                    <span class="word" 
+                          style="font-size: ${size}em; opacity: ${0.7 + Math.random() * 0.3}"
+                          onmouseover="showTooltip(event, 'Keyword: ${word}')"
+                          onmouseout="hideTooltip()">
+                        ${word}
+                    </span>
+                `;
+            }).join('');
+        }
+
+        // Create scatter plot
+        function createScatterPlot() {
+            const container = document.getElementById('scatterPlot');
+            const points = [];
+            
+            for (let i = 0; i < 20; i++) {
+                const x = Math.random() * 90 + 5;
+                const y = Math.random() * 85 + 5;
+                points.push(`
+                    <div class="scatter-point" 
+                         style="left: ${x}%; bottom: ${y}%"
+                         onmouseover="showTooltip(event, 'X: ${Math.round(x)}, Y: ${Math.round(y)}')"
+                         onmouseout="hideTooltip()">
+                    </div>
+                `);
+            }
+            
+            container.innerHTML += points.join('');
+        }
+
+        // Tooltip functions
+        function showTooltip(event, text) {
+            const tooltip = document.getElementById('tooltip');
+            tooltip.textContent = text;
+            tooltip.style.left = event.pageX + 10 + 'px';
+            tooltip.style.top = event.pageY - 30 + 'px';
+            tooltip.classList.add('show');
+        }
+
+        function hideTooltip() {
+            document.getElementById('tooltip').classList.remove('show');
+        }
+
+        // Update visualizations
+        function updateVisualizations() {
+            currentDataset = document.getElementById('datasetSelect').value;
+            initDashboard();
+        }
+
+        // Refresh data
+        function refreshData() {
+            // Simulate data refresh with animation
+            const charts = document.querySelectorAll('.chart-area');
+            charts.forEach(chart => {
+                chart.style.opacity = '0.5';
+                setTimeout(() => {
+                    chart.style.opacity = '1';
+                }, 300);
+            });
+            
+            initDashboard();
+        }
+
+        // Export data
+        function exportData() {
+            const exportObj = {
+                dataset: currentDataset,
+                timestamp: new Date().toISOString(),
+                data: datasets[currentDataset]
+            };
+            
+            const dataStr = JSON.stringify(exportObj, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `data_export_${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', initDashboard);
+    </script>
+</body>
+</html>
